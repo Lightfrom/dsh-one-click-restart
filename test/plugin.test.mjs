@@ -177,10 +177,18 @@ test('the body drain ends on its own and never waits forever', async () => {
   closed.end()
   await drainWithTimeout(closed, 500)
 
-  const stalled = new PassThrough()
-  const startedAt = Date.now()
-  await drainWithTimeout(stalled, 100)
-  assert.ok(Date.now() - startedAt < 2_000, 'a body that never arrives must not hold the connection')
+  // The drain timer is unref'd on purpose: it must never be the reason the
+  // process stays alive. This test therefore keeps the event loop open itself,
+  // exactly as the Host's listening socket does in production.
+  const keepAlive = setInterval(() => {}, 50)
+  try {
+    const stalled = new PassThrough()
+    const startedAt = Date.now()
+    await drainWithTimeout(stalled, 100)
+    assert.ok(Date.now() - startedAt < 2_000, 'a body that never arrives must not hold the connection')
+  } finally {
+    clearInterval(keepAlive)
+  }
 })
 
 test('packaging gate passes (manifest, files, patch, locale, secrets)', () => {
