@@ -1,0 +1,75 @@
+{
+  "name": "dsh-restart-button",
+  "version": "1.0.0",
+  "description": "One-click restart for DeepSeek Harness: a `Restart` button in the sidebar foot that quits and relaunches the application, then refreshes the page once the new instance answers.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Lightfrom",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lightfrom/dsh-restart-button.git"
+  },
+  "homepage": "https://github.com/Lightfrom/dsh-restart-button#readme",
+  "bugs": {
+    "url": "https://github.com/Lightfrom/dsh-restart-button/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "restart",
+    "sidebar",
+    "plugin"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "restart-helper.mjs",
+    "restart-utils.mjs",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale",
+    "README.md",
+    "README_CN.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    "docs"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    },
+    "manifestVersion": 1
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "node --check index.js && node --check client.js && node --check restart-helper.mjs",
+    "verify": "node scripts/verify-package.mjs",
+    "prepack": "node scripts/verify-package.mjs"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.18.4"
+  }
+}

@@ -1,0 +1,4 @@
+# dsh bundle patch: inserts the one-click Harness restart plugin.
+- insert:
+    - id: dsh-restart-button
+      name: 'dsh-restart-button'

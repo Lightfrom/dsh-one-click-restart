@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Restart Button",
+    "description": "A 重启 button in the sidebar foot that quits and relaunches Harness in one click. Turn this plugin off to remove the button entirely."
+  }
+}

@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build and packaging output
+dist/
+*.tgz
+*.tar.gz
+*.zip
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Runtime artifacts
+.DS_Store
+Thumbs.db
+dsh-restart-*.log
+
+# Editor and OS
+.idea/
+.vscode/
+*.swp
+
+# Local environment overrides
+.env
+.env.local

@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22', '24']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Syntax check
+        run: node --check index.js client.js restart-helper.mjs
+
+      - name: Packaging gate
+        run: node scripts/verify-package.mjs
+
+      - name: Tests
+        run: node --test
+
+      - name: Pack and list contents
+        run: |
+          set -euo pipefail
+          npm pack --json > pack.json
+          node -e "
+            const [p] = JSON.parse(require('node:fs').readFileSync('pack.json', 'utf8'));
+            const files = p.files.map(f => f.path).sort();
+            const required = ['index.js','client.js','restart-helper.mjs','cordis.patch.yml','icon.svg','locale/en.json','locale/zh.json','LICENSE','README.md','README_CN.md','SECURITY.md','CHANGELOG.md'];
+            const missing = required.filter(f => !files.includes(f));
+            if (missing.length) { console.error('missing from tarball:', missing.join(', ')); process.exit(1); }
+            console.log(files.length + ' files, all required entries present');
+          "

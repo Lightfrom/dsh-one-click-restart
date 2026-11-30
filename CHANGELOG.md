@@ -1,0 +1,52 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format
+follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-11-30
+
+First release as a standalone repository. The plugin was previously developed as
+a local package linked into one profile.
+
+### Added
+
+- Sidebar footer action that restarts the running DeepSeek Harness process and
+  reloads the page once the replacement instance answers.
+- `GET /__local-restart/ping` liveness probe and `POST /__local-restart/restart`
+  restart endpoint, both behind the composition's connection fence.
+- Detached restart helper that waits for the old listener to release the port
+  before starting the replacement, so the restart does not end in `EADDRINUSE`.
+- Desktop and CLI launch modes: the desktop application is relaunched through its
+  own executable, while a `dsh web` invocation replays its original command line,
+  arguments and working directory.
+- `enabled` config toggle, also exposed as a switch on the plugin settings page.
+- Simplified Chinese and English locale dictionaries for the settings card and
+  the sidebar action.
+- `scripts/verify-package.mjs`, a prepack gate for manifest, shipped files, patch
+  target, locale completeness and accidental secrets or home paths.
+- Node test suite covering manifest and exports, patch composition target, locale
+  key parity, import allow-list, the connection-fence assertions in the Host half,
+  the packaging gate, the single-flight guard, exclusive log-file creation and the
+  bounded body drain.
+- Single-flight restart guard: a click while a restart is already running is
+  refused with `409` instead of spawning a second helper.
+- The restart route answers an unauthorized caller before reading its body and
+  closes that connection, so an unfinished request cannot hold a socket.
+- Restart log files are created exclusively; a name collision in a shared
+  temporary directory gets a suffix instead of reusing a pre-existing file.
+- A helper process that cannot be started — including an install where
+  `restart-helper.mjs` is missing — is answered with `500` and the running
+  application is left untouched (previously the route answered `202` and quit).
+- The Windows helper resolves `taskkill` from the system directory instead of
+  `PATH`, and records unreadable replacement arguments in the log.
+- Bilingual README, MIT license, security policy, contribution guide, CI
+  workflow and dependency-free tests.
+
+### Known Limitations
+
+- Windows is the only platform exercised end to end. The POSIX branches of the
+  helper (window activation, process listing) are implemented but untested.
+- No confirmation step: one click restarts immediately.
+- `dsh tui` launches are not given their own restart path; the helper replays the
+  command line it was given.
