@@ -28,6 +28,12 @@ DeepSeek Harness 界面里没有重启自身的能力：要重启只能关掉窗
 - **即时开关。** 配置项只有 `enabled`，切换后挂载或卸载插件行，无需重启。
 - **双语。** 按钮、插件卡片和文案字典均提供简体中文与英文。
 
+## 界面截图
+
+重启按钮位于侧边栏底部，工作区列表之下、账号信息之上：
+
+![侧边栏底部的重启按钮](assets/restart-button-sidebar.png)
+
 ## 系统架构
 
 按"每一部分被允许做什么"拆成三块：
@@ -58,6 +64,9 @@ DeepSeek Harness 界面里没有重启自身的能力：要重启只能关掉窗
 ```
 dsh-restart-button/
 ├── .github/workflows/ci.yml   推送时执行语法检查、打包门禁与测试
+├── assets/
+│   ├── icon-180.png           商店卡片图标（位图）
+│   └── restart-button-sidebar.png  README 使用的界面截图
 ├── client.js                  Client 半：侧栏按钮与刷新循环
 ├── cordis.patch.yml           插入插件行的 bundle patch
 ├── docs/verification.md       1.0.x 实际执行过的检查及结果

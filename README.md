@@ -36,6 +36,13 @@ route and its styles without a restart.
 - **Bilingual.** The button, the plugin card and the dictionaries ship in
   Simplified Chinese and English.
 
+## Screenshot
+
+The restart action sits at the bottom of the sidebar, below the workspace list
+and above the account row:
+
+![The Restart button at the bottom of the DeepSeek Harness sidebar](assets/restart-button-sidebar.png)
+
 ## Architecture
 
 Three parts, split by what each one is allowed to do:
@@ -71,6 +78,9 @@ Three parts, split by what each one is allowed to do:
 ```
 dsh-restart-button/
 ├── .github/workflows/ci.yml   Syntax, packaging gate and tests on push
+├── assets/
+│   ├── icon-180.png           Raster storefront icon (PNG)
+│   └── restart-button-sidebar.png  Screenshot used by this README
 ├── client.js                  Client half: the sidebar button and reload loop
 ├── cordis.patch.yml           Bundle patch that inserts the plugin row
 ├── docs/verification.md       Checks run for the 1.0.x releases and their results
