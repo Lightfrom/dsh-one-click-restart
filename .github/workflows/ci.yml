@@ -35,6 +35,7 @@ jobs:
       - name: Pack and list contents
         run: |
           set -euo pipefail
+          mkdir -p dist
           npm pack --pack-destination dist
           tgz=$(ls dist/*.tgz)
           tar -tzf "$tgz" | sed 's#^package/##' | sort > files.txt
