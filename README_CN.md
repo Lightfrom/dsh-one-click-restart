@@ -60,7 +60,7 @@ dsh-restart-button/
 ├── .github/workflows/ci.yml   推送时执行语法检查、打包门禁与测试
 ├── client.js                  Client 半：侧栏按钮与刷新循环
 ├── cordis.patch.yml           插入插件行的 bundle patch
-├── docs/verification.md       1.0.0 实际执行过的检查及结果
+├── docs/verification.md       1.0.x 实际执行过的检查及结果
 ├── icon.svg                   插件卡片图标
 ├── index.js                   Host 半：带防护的重启端点与 helper 拉起
 ├── locale/
@@ -86,7 +86,8 @@ dsh-restart-button/
   会导出 `ELECTRON_RUN_AS_NODE=1`，因此通过它启动的实例会被判定为桌面 Host，
   重启时会重新拉起桌面应用，而不是重放该命令行。
 - Node.js 20 及以上，用于开发与测试。插件本身运行在 Harness 内，只使用 `node:`
-  内置模块和 `@deepseek-ai/schemastery`。
+  内置模块和 `@deepseek-ai/schemastery`；后者由 Harness 自带，声明为 peer
+  依赖而不是打进包里。
 
 ## 安装方法
 
@@ -94,11 +95,11 @@ dsh-restart-button/
 Harness：bundle patch 在启动时组合。
 
 **从打包好的 tarball 安装**（推荐；`pnpm add` 支持本地文件）。
-从 [v1.0.0 Release](https://github.com/Lightfrom/dsh-restart-button/releases/tag/v1.0.0)
+从 [v1.0.1 Release](https://github.com/Lightfrom/dsh-restart-button/releases/tag/v1.0.1)
 下载，同一个 Release 里还有 `SHA256SUMS.txt` 和源码 zip：
 
 ```bash
-dsh plugin --profile desktop add ./dsh-restart-button-1.0.0.tgz
+dsh plugin --profile desktop add ./dsh-restart-button-1.0.1.tgz
 ```
 
 **从本仓库克隆后安装：**
@@ -236,7 +237,7 @@ patch 指向了别的包、locale 目录不完整、发布文件中出现凭证�
 - 同一动作的键盘快捷键。
 - 明确覆盖 `dsh tui` 启动方式。
 
-以上均为计划，尚未实现；1.0.0 不包含这些功能。
+以上均为计划，尚未实现；1.0.x 不包含这些功能。
 
 ## 贡献指南
 

@@ -67,8 +67,10 @@ real restart against a Harness instance and check the helper log under
 - Two-space indentation, single quotes, semicolons only where the code needs them
   (the existing files omit trailing semicolons — match the file you are editing).
 - Prefer small named functions with a short comment stating why, not what.
-- No new runtime dependencies without a discussion. The plugin currently needs
-  exactly one, which Harness already ships.
+- No new runtime dependencies without a discussion. The plugin declares exactly
+  one peer dependency, `@deepseek-ai/schemastery`, which Harness already ships;
+  official `@deepseek-ai/*` packages belong in `peerDependencies`, not
+  `dependencies`.
 
 ## Commit Messages
 

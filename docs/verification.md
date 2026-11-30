@@ -1,7 +1,17 @@
 # Verification Record
 
-What was actually executed for version 1.0.0, on what machine, and what was not
-executed. Commands are listed so they can be re-run.
+What was actually executed for the 1.0.x releases, on what machine, and what was
+not executed. Commands are listed so they can be re-run.
+
+## 1.0.1
+
+1.0.1 changes only the manifest declaration (`@deepseek-ai/schemastery` moved from
+`dependencies` to `peerDependencies`) plus the matching documentation and test
+allow-list. The gates below were re-run for 1.0.1: syntax checks, the packaging
+gate, the twelve-test suite, a clean install from the tarball into a fresh
+profile, and a boot with `GET /__local-restart/ping` answering on the new port.
+The process-control and fence checks recorded under 1.0.0 were not repeated
+because the restarted code is byte-identical.
 
 ## Environment
 

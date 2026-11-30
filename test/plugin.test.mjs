@@ -114,7 +114,7 @@ test('the zh and en button dictionaries share one key set', () => {
   assert.deepEqual(en, zh, 'en keys must match zh keys, in the same order')
 })
 
-test('Host and helper imports are either builtins or declared dependencies', () => {
+test('Host and helper imports are builtins, local modules, or declared peer dependencies', () => {
   for (const file of ['index.js', 'restart-helper.mjs', 'restart-utils.mjs']) {
     const imports = [...read(file).matchAll(/^import .* from '([^']+)'/gmu)].map((match) => match[1])
     assert.ok(imports.length > 0, `${file} must import its dependencies explicitly`)
@@ -124,7 +124,8 @@ test('Host and helper imports are either builtins or declared dependencies', () 
         assert.ok(existsSync(join(root, specifier)), `${file} imports missing local module "${specifier}"`)
         continue
       }
-      assert.ok(manifest.dependencies?.[specifier], `${file} imports undeclared dependency "${specifier}"`)
+      const declared = manifest.dependencies?.[specifier] ?? manifest.peerDependencies?.[specifier]
+      assert.ok(declared, `${file} imports undeclared dependency "${specifier}"`)
     }
   }
 })

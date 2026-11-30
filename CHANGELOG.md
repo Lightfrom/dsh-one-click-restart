@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-11-30
+
+### Changed
+
+- `@deepseek-ai/schemastery` is now declared in `peerDependencies` rather than
+  `dependencies`, following the plugin catalog's guidance that official
+  `@deepseek-ai/*` packages be supplied by the Harness installation. The plugin
+  still bundles no third-party code.
+- The import allow-list test now accepts a declared peer dependency, and the
+  README, README_CN, SECURITY and CONTRIBUTING notes describe the peer
+  relationship.
+- Install links and the tarball filename in the documentation point at 1.0.1.
+
 ## [1.0.0] - 2026-11-30
 
 First release as a standalone repository. The plugin was previously developed as

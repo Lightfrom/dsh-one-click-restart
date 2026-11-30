@@ -73,7 +73,7 @@ dsh-restart-button/
 ├── .github/workflows/ci.yml   Syntax, packaging gate and tests on push
 ├── client.js                  Client half: the sidebar button and reload loop
 ├── cordis.patch.yml           Bundle patch that inserts the plugin row
-├── docs/verification.md       Checks run for the 1.0.0 release and their results
+├── docs/verification.md       Checks run for the 1.0.x releases and their results
 ├── icon.svg                   Plugin card icon
 ├── index.js                   Host half: guarded endpoint and helper spawn
 ├── locale/
@@ -102,7 +102,8 @@ dsh-restart-button/
   CLI invocation.
 - Node.js 20 or newer for development and for the test suite. The plugin itself
   runs inside Harness and only uses `node:` builtins plus
-  `@deepseek-ai/schemastery`.
+  `@deepseek-ai/schemastery`, which Harness already provides; it is declared as a
+  peer dependency instead of being bundled.
 
 ## Installation
 
@@ -111,11 +112,11 @@ repository. Every method below ends with a restart of Harness: bundle patches ar
 composed at launch.
 
 **From the packaged tarball** (recommended; `pnpm add` accepts a local file).
-Download it from the [v1.0.0 release](https://github.com/Lightfrom/dsh-restart-button/releases/tag/v1.0.0)
+Download it from the [v1.0.1 release](https://github.com/Lightfrom/dsh-restart-button/releases/tag/v1.0.1)
 (the release also carries `SHA256SUMS.txt` and a source zip):
 
 ```bash
-dsh plugin --profile desktop add ./dsh-restart-button-1.0.0.tgz
+dsh plugin --profile desktop add ./dsh-restart-button-1.0.1.tgz
 ```
 
 **From a clone of this repository:**
@@ -269,7 +270,7 @@ is the signal that the backend is up.
 - A keyboard shortcut for the same action.
 - Cover the plain `dsh tui` launch mode explicitly.
 
-These are planned, not implemented. Nothing above is available in 1.0.0.
+These are planned, not implemented. Nothing above is available in 1.0.x.
 
 ## Contributing
 

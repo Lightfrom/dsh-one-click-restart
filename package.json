@@ -1,6 +1,6 @@
 {
   "name": "dsh-restart-button",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "One-click restart for DeepSeek Harness: a `Restart` button in the sidebar foot that quits and relaunches the application, then refreshes the page once the new instance answers.",
   "type": "module",
   "license": "MIT",
@@ -69,7 +69,7 @@
     "verify": "node scripts/verify-package.mjs",
     "prepack": "node scripts/verify-package.mjs"
   },
-  "dependencies": {
+  "peerDependencies": {
     "@deepseek-ai/schemastery": "^3.18.4"
   }
 }

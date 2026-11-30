@@ -63,9 +63,10 @@ logged-in user. It does not ask for elevation.
 
 ## Dependency Policy
 
-The only runtime dependency is `@deepseek-ai/schemastery`, the schema library
-Harness itself uses for plugin config. The package is published by the Harness
-project. `npm audit` results are reviewed when the dependency range changes.
+The plugin declares one peer dependency, `@deepseek-ai/schemastery`, the schema
+library Harness itself uses for plugin config. It is supplied by the Harness
+installation rather than bundled, and the package is published by the Harness
+project. `npm audit` results are reviewed when the peer range changes.
 
 ## What Is Not Collected
 
