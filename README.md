@@ -1,5 +1,7 @@
 # Restart Button for DeepSeek Harness
 
+[![CI](https://github.com/Lightfrom/dsh-restart-button/actions/workflows/ci.yml/badge.svg)](https://github.com/Lightfrom/dsh-restart-button/actions/workflows/ci.yml)
+
 A `Restart` button in the sidebar foot, next to **Settings**. One click quits
 DeepSeek Harness and starts it again; the page reloads by itself once the new
 instance answers.
@@ -108,7 +110,9 @@ The plugin is not published to npm, so install it from the artifact or the
 repository. Every method below ends with a restart of Harness: bundle patches are
 composed at launch.
 
-**From the packaged tarball** (recommended; `pnpm add` accepts a local file):
+**From the packaged tarball** (recommended; `pnpm add` accepts a local file).
+Download it from the [v1.0.0 release](https://github.com/Lightfrom/dsh-restart-button/releases/tag/v1.0.0)
+(the release also carries `SHA256SUMS.txt` and a source zip):
 
 ```bash
 dsh plugin --profile desktop add ./dsh-restart-button-1.0.0.tgz
@@ -117,7 +121,7 @@ dsh plugin --profile desktop add ./dsh-restart-button-1.0.0.tgz
 **From a clone of this repository:**
 
 ```bash
-git clone <repository-url> dsh-restart-button
+git clone https://github.com/Lightfrom/dsh-restart-button.git
 dsh plugin --profile desktop add ./dsh-restart-button
 ```
 

@@ -1,5 +1,7 @@
 # DeepSeek Harness 重启按钮
 
+[![CI](https://github.com/Lightfrom/dsh-restart-button/actions/workflows/ci.yml/badge.svg)](https://github.com/Lightfrom/dsh-restart-button/actions/workflows/ci.yml)
+
 侧栏底部、**设置** 旁边的「重启」按钮。点一下，DeepSeek Harness 退出并重新启动；
 新实例就绪后页面自动刷新。
 
@@ -91,7 +93,9 @@ dsh-restart-button/
 插件尚未发布到 npm，请从打包产物或本仓库安装。以下每种方式最后都需要重启一次
 Harness：bundle patch 在启动时组合。
 
-**从打包好的 tarball 安装**（推荐；`pnpm add` 支持本地文件）：
+**从打包好的 tarball 安装**（推荐；`pnpm add` 支持本地文件）。
+从 [v1.0.0 Release](https://github.com/Lightfrom/dsh-restart-button/releases/tag/v1.0.0)
+下载，同一个 Release 里还有 `SHA256SUMS.txt` 和源码 zip：
 
 ```bash
 dsh plugin --profile desktop add ./dsh-restart-button-1.0.0.tgz
@@ -100,7 +104,7 @@ dsh plugin --profile desktop add ./dsh-restart-button-1.0.0.tgz
 **从本仓库克隆后安装：**
 
 ```bash
-git clone <repository-url> dsh-restart-button
+git clone https://github.com/Lightfrom/dsh-restart-button.git
 dsh plugin --profile desktop add ./dsh-restart-button
 ```
 
