@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-12-01
+
+### Changed
+
+- New application icon: a circular restart arrow whose lower-right stroke grows
+  into a whale tail, so the two ideas read as one continuous form. The 24 px
+  vector and the 180 px storefront raster come from the same traced path.
+- The glyph is nudged to its optical centre (the ink centroid sits on the tile's
+  vertical axis) instead of the raw bounding-box centre.
+- No runtime code changed; this release ships the icon, `icon.svg` and the
+  documentation that references the artefact name.
+
 ## [1.0.1] - 2026-11-30
 
 ### Changed

@@ -3,6 +3,15 @@
 What was actually executed for the 1.0.x releases, on what machine, and what was
 not executed. Commands are listed so they can be re-run.
 
+## 1.0.2
+
+1.0.2 changes only the icon: `icon.svg`, `assets/icon-180.png`, plus the version
+referenced in the install instructions. No runtime file changed, so the
+process-control, fence and restart checks recorded under 1.0.0 still describe the
+shipped code. Re-run for 1.0.2: syntax checks, the packaging gate, the twelve
+tests, `npm pack`, and a clean install of the new tarball into a fresh profile
+followed by a boot and `GET /__local-restart/ping`.
+
 ## 1.0.1
 
 1.0.1 changes only the manifest declaration (`@deepseek-ai/schemastery` moved from

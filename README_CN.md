@@ -104,11 +104,11 @@ dsh-restart-button/
 Harness：bundle patch 在启动时组合。
 
 **从打包好的 tarball 安装**（推荐；`pnpm add` 支持本地文件）。
-从 [v1.0.1 Release](https://github.com/Lightfrom/dsh-restart-button/releases/tag/v1.0.1)
+从 [v1.0.2 Release](https://github.com/Lightfrom/dsh-restart-button/releases/tag/v1.0.2)
 下载，同一个 Release 里还有 `SHA256SUMS.txt` 和源码 zip：
 
 ```bash
-dsh plugin --profile desktop add ./dsh-restart-button-1.0.1.tgz
+dsh plugin --profile desktop add ./dsh-restart-button-1.0.2.tgz
 ```
 
 **从本仓库克隆后安装：**

@@ -122,11 +122,11 @@ repository. Every method below ends with a restart of Harness: bundle patches ar
 composed at launch.
 
 **From the packaged tarball** (recommended; `pnpm add` accepts a local file).
-Download it from the [v1.0.1 release](https://github.com/Lightfrom/dsh-restart-button/releases/tag/v1.0.1)
+Download it from the [v1.0.2 release](https://github.com/Lightfrom/dsh-restart-button/releases/tag/v1.0.2)
 (the release also carries `SHA256SUMS.txt` and a source zip):
 
 ```bash
-dsh plugin --profile desktop add ./dsh-restart-button-1.0.1.tgz
+dsh plugin --profile desktop add ./dsh-restart-button-1.0.2.tgz
 ```
 
 **From a clone of this repository:**
