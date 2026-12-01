@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `Stable release asset` workflow: every published release gets a copy of its
+  tarball under the version-free name `dsh-restart-button.tgz`, so the catalogue
+  entry's `releases/latest/download/` URL keeps resolving without a new submission.
+
 ## [1.0.2] - 2026-12-01
 
 ### Changed

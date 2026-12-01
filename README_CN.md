@@ -222,6 +222,15 @@ patch 指向了别的包、locale 目录不完整、发布文件中出现凭证�
 测试不会启动 Harness。已针对运行中的实例验证了什么、哪些没有验证，记录在
 [docs/verification.md](docs/verification.md)。
 
+## 发布流程
+
+1. 修改 `version`、更新 CHANGELOG、跑完[测试方法](#测试方法)里的检查，然后 `npm pack`。
+2. 在 GitHub 建 Release，把压缩包以 `dsh-restart-button-<version>.tgz` 的名字上传
+   （源码 zip 和 `SHA256SUMS.txt` 属于可选项）。
+3. [Stable release asset](.github/workflows/stable-asset.yml) 工作流会把该压缩包复制成
+   `dsh-restart-button.tgz`，也就是插件市场条目使用的地址，因此
+   `releases/latest/download/dsh-restart-button.tgz` 永远指向最新版本。
+
 ## 常见问题
 
 **按钮没有出现。** 确认 bundle 已安装（`dsh plugin --profile desktop list`）、插件页

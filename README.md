@@ -251,6 +251,15 @@ locale catalog, or credential/home-path material in a shipped file.
 The tests do not start Harness. What was verified against a running instance,
 and what was not, is recorded in [docs/verification.md](docs/verification.md).
 
+## Releasing
+
+1. Bump `version`, update CHANGELOG, run the checks in [Testing](#testing), then `npm pack`.
+2. Create a GitHub Release and upload the tarball as `dsh-restart-button-<version>.tgz`
+   (the source zip and `SHA256SUMS.txt` are optional extras).
+3. The [Stable release asset](.github/workflows/stable-asset.yml) workflow copies that
+   tarball to `dsh-restart-button.tgz`, which is the URL the plugin catalogue installs from,
+   so `releases/latest/download/dsh-restart-button.tgz` always serves the newest release.
+
 ## Troubleshooting
 
 **The button does not appear.** Confirm the bundle is installed
