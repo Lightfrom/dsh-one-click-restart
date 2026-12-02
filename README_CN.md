@@ -66,7 +66,8 @@ dsh-one-click-restart/
 ├── .github/workflows/ci.yml   推送时执行语法检查、打包门禁与测试
 ├── assets/
 │   ├── icon-180.png           商店卡片图标（位图）
-│   └── restart-button-sidebar.png  README 使用的界面截图
+│   ├── restart-button-sidebar-en.png  英文界面截图（README.md 使用）
+│   └── restart-button-sidebar.png     中文界面截图（本文件使用）
 ├── client.js                  Client 半：侧栏按钮与刷新循环
 ├── cordis.patch.yml           插入插件行的 bundle patch
 ├── docs/verification.md       1.0.x 实际执行过的检查及结果
