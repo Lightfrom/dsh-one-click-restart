@@ -6,7 +6,7 @@
  * import pure functions without importing the plugin entry point (which needs
  * the Harness runtime and its schema library).
  *
- * @module dsh-restart-button/restart-utils
+ * @module dsh-one-click-restart/restart-utils
  */
 import { closeSync, openSync } from 'node:fs'
 import { join } from 'node:path'

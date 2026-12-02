@@ -1,6 +1,6 @@
 name: Stable release asset
 
-# Keeps https://github.com/<owner>/<repo>/releases/latest/download/dsh-restart-button.tgz
+# Keeps https://github.com/<owner>/<repo>/releases/latest/download/dsh-one-click-restart.tgz
 # pointing at the newest package. The catalogue entry installs from that URL, so
 # every release needs an asset with this exact name. Publishing the versioned
 # tarball is still a manual step; this workflow copies it across.
@@ -60,7 +60,7 @@ jobs:
           # A release is often created before its assets are uploaded; wait for
           # the versioned tarball instead of trying to build one ourselves.
           for attempt in $(seq 1 40); do
-            if gh release download "$TAG" --pattern 'dsh-restart-button-*.tgz' --dir stage --clobber 2>/dev/null; then
+            if gh release download "$TAG" --pattern 'dsh-one-click-restart-*.tgz' --dir stage --clobber 2>/dev/null; then
               found=yes
               break
             fi
@@ -71,16 +71,16 @@ jobs:
             echo "no versioned tarball on the release; packing the checkout instead"
             npm pack --pack-destination stage
           fi
-          package="$(find stage -maxdepth 1 -name 'dsh-restart-button-*.tgz' | sort | tail -n 1)"
+          package="$(find stage -maxdepth 1 -name 'dsh-one-click-restart-*.tgz' | sort | tail -n 1)"
           if [ -z "$package" ]; then
             echo "nothing to publish" >&2
             exit 1
           fi
-          cp "$package" dsh-restart-button.tgz
-          sha256sum dsh-restart-button.tgz
+          cp "$package" dsh-one-click-restart.tgz
+          sha256sum dsh-one-click-restart.tgz
 
       - name: Publish the stable-named asset
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.resolve.outputs.tag }}
-        run: gh release upload "$TAG" dsh-restart-button.tgz --clobber
+        run: gh release upload "$TAG" dsh-one-click-restart.tgz --clobber

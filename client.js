@@ -14,7 +14,7 @@
  * neighbouring controls use, so the button inherits every theme, light or dark.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-restart-button',
+  id: 'dsh-one-click-restart',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -44,7 +44,7 @@ window.__ModuleLoader__.load({
     }
 
     /** Style-tag identity, so a second activation reuses one tag instead of stacking sheets. */
-    const STYLE_ID = 'dsh-restart-button/restart-button.css'
+    const STYLE_ID = 'dsh-one-click-restart/restart-button.css'
 
     const styles = `
 .rbk-chip {
@@ -110,7 +110,7 @@ window.__ModuleLoader__.load({
       const existing = document.querySelector(`style[data-plugin-css=${JSON.stringify(STYLE_ID)}]`)
       if (existing !== null) return () => {}
       const tag = document.createElement('style')
-      tag.dataset.plugin = 'dsh-restart-button'
+      tag.dataset.plugin = 'dsh-one-click-restart'
       tag.dataset.pluginCss = STYLE_ID
       tag.textContent = styles
       document.head.appendChild(tag)

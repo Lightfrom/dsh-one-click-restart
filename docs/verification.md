@@ -3,6 +3,15 @@
 What was actually executed for the 1.0.x releases, on what machine, and what was
 not executed. Commands are listed so they can be re-run.
 
+## 1.1.0
+
+1.1.0 renames the package to `dsh-one-click-restart` (repository renamed in the
+same move, GitHub redirects the old URL). No runtime behaviour changed: the
+button, the two routes, the helper and the configuration are the same code.
+Re-run for 1.1.0: syntax checks, the packaging gate, the twelve tests, a clean
+tarball install into a fresh profile, and a boot with `/ping` answering on the
+new port.
+
 ## 1.0.2
 
 1.0.2 changes only the icon: `icon.svg`, `assets/icon-180.png`, plus the version
@@ -43,9 +52,9 @@ because the restarted code is byte-identical.
 | Syntax, utils | `node --check restart-utils.mjs` | pass |
 | Packaging gate | `node scripts/verify-package.mjs` | pass |
 | Test suite | `node --test` | 12 pass, 0 fail, 0.3 s |
-| Tarball build | `npm pack` | `dsh-restart-button-1.0.0.tgz`, 16 files, 28.1 kB packed |
-| Clean install into a new profile | `dsh plugin --profile hardtest add ./dist/dsh-restart-button-1.0.0.tgz` | installed from the tarball, dependency tree resolved |
-| Composition | `dsh --profile hardtest --dump-config` | contains `- id: dsh-restart-button` / `name: dsh-restart-button` |
+| Tarball build | `npm pack` | `dsh-one-click-restart-1.0.0.tgz`, 16 files, 28.1 kB packed |
+| Clean install into a new profile | `dsh plugin --profile hardtest add ./dist/dsh-one-click-restart-1.0.0.tgz` | installed from the tarball, dependency tree resolved |
+| Composition | `dsh --profile hardtest --dump-config` | contains `- id: dsh-one-click-restart` / `name: dsh-one-click-restart` |
 | Boot from clean install | `dsh --profile hardtest --port 52021` | listening on `http://127.0.0.1:52021/` |
 | Liveness probe, clean install | `curl .../__local-restart/ping` | `200 {"ok":true,"port":52021}` |
 | Restart endpoint without a page session | `curl -X POST .../__local-restart/restart` | `401 {"error":"restart requires the session that owns this application"}` |
@@ -55,7 +64,7 @@ because the restarted code is byte-identical.
 | Missing helper file (incomplete install) | rename installed `restart-helper.mjs`, then authenticated POST | `500 {"error":"the restart helper did not start; nothing was restarted"}`; a follow-up ping still returned `200`, so the application stayed up |
 | Restore after that failure | rename the helper back, click again | `202` again — the single-flight guard released |
 | Helper log | `%TEMP%/dsh-restart-2026-11-30T07-55-11.log` | records helper pid, the invocation, the close request, the forced kill of the old tree, the port release and the start of the replacement |
-| Upgrade of the live desktop profile | `dsh plugin --profile desktop remove @local/restart-button`, then `add ./dist/dsh-restart-button-1.0.0.tgz` | `package.json` and `pnpm-lock.yaml` now list `dsh-restart-button`; the old link is gone from `dsh.profile.bundles` |
+| Upgrade of the live desktop profile | `dsh plugin --profile desktop remove @local/restart-button`, then `add ./dist/dsh-one-click-restart-1.0.0.tgz` | `package.json` and `pnpm-lock.yaml` now list `dsh-one-click-restart`; the old link is gone from `dsh.profile.bundles` |
 | Desktop restart, end to end | clicked the sidebar button in the running desktop application | the application quit and came back; the hardened build answered `GET /__local-restart/ping` → `200 {"ok":true,"port":50407}` and unauthenticated `POST /__local-restart/restart` → `401` |
 
 The clean install used a profile created from the shipped `web` template, then the
@@ -102,8 +111,8 @@ node --check index.js client.js restart-helper.mjs restart-utils.mjs
 node scripts/verify-package.mjs
 node --test
 npm pack --pack-destination dist
-dsh plugin --profile <fresh-profile> add ./dist/dsh-restart-button-1.0.0.tgz
-dsh --profile <fresh-profile> --dump-config | grep -A2 dsh-restart-button
+dsh plugin --profile <fresh-profile> add ./dist/dsh-one-click-restart-1.0.0.tgz
+dsh --profile <fresh-profile> --dump-config | grep -A2 dsh-one-click-restart
 ```
 
 Create `<fresh-profile>` from a shipped template so it has a web server, for

@@ -1,6 +1,6 @@
 # DeepSeek Harness 重启按钮
 
-[![CI](https://github.com/Lightfrom/dsh-restart-button/actions/workflows/ci.yml/badge.svg)](https://github.com/Lightfrom/dsh-restart-button/actions/workflows/ci.yml)
+[![CI](https://github.com/Lightfrom/dsh-one-click-restart/actions/workflows/ci.yml/badge.svg)](https://github.com/Lightfrom/dsh-one-click-restart/actions/workflows/ci.yml)
 
 侧栏底部、**设置** 旁边的「重启」按钮。安装、更新或卸载插件后一般要重启才能生效；
 点一下，DeepSeek Harness 退出并重新启动，新实例就绪后页面自动刷新。
@@ -62,7 +62,7 @@ DeepSeek Harness 界面里没有重启自身的能力，而装卸或更新插件
 ## 项目目录结构
 
 ```
-dsh-restart-button/
+dsh-one-click-restart/
 ├── .github/workflows/ci.yml   推送时执行语法检查、打包门禁与测试
 ├── assets/
 │   ├── icon-180.png           商店卡片图标（位图）
@@ -104,24 +104,24 @@ dsh-restart-button/
 Harness：bundle patch 在启动时组合。
 
 **从打包好的 tarball 安装**（推荐；`pnpm add` 支持本地文件）。
-从 [v1.0.2 Release](https://github.com/Lightfrom/dsh-restart-button/releases/tag/v1.0.2)
+从 [v1.1.0 Release](https://github.com/Lightfrom/dsh-one-click-restart/releases/tag/v1.1.0)
 下载，同一个 Release 里还有 `SHA256SUMS.txt` 和源码 zip：
 
 ```bash
-dsh plugin --profile desktop add ./dsh-restart-button-1.0.2.tgz
+dsh plugin --profile desktop add ./dsh-one-click-restart-1.1.0.tgz
 ```
 
 **从本仓库克隆后安装：**
 
 ```bash
-git clone https://github.com/Lightfrom/dsh-restart-button.git
-dsh plugin --profile desktop add ./dsh-restart-button
+git clone https://github.com/Lightfrom/dsh-one-click-restart.git
+dsh plugin --profile desktop add ./dsh-one-click-restart
 ```
 
 **发布到 npm 之后：**
 
 ```bash
-dsh plugin --profile desktop add dsh-restart-button
+dsh plugin --profile desktop add dsh-one-click-restart
 ```
 
 把 `desktop` 换成你实际使用的 profile 名称（`dsh --profile <name>`）。
@@ -132,7 +132,7 @@ dsh plugin --profile desktop add dsh-restart-button
 卸载：
 
 ```bash
-dsh plugin --profile desktop remove dsh-restart-button
+dsh plugin --profile desktop remove dsh-one-click-restart
 ```
 
 ## 配置说明
@@ -146,7 +146,7 @@ dsh plugin --profile desktop remove dsh-restart-button
 **设置 → 插件 → 重启按钮** 开关的就是这一项，改动即时生效。也可以在 patch 文件里设置：
 
 ```yaml
-- id: dsh-restart-button
+- id: dsh-one-click-restart
   config:
     enabled: false
 ```
@@ -201,7 +201,7 @@ curl -i -X POST http://127.0.0.1:51885/__local-restart/restart
 
 ```bash
 # ~/.dsh/profiles/desktop/cordis.patch.yml
-- id: dsh-restart-button
+- id: dsh-one-click-restart
   config:
     enabled: false
 ```
@@ -225,11 +225,11 @@ patch 指向了别的包、locale 目录不完整、发布文件中出现凭证�
 ## 发布流程
 
 1. 修改 `version`、更新 CHANGELOG、跑完[测试方法](#测试方法)里的检查，然后 `npm pack`。
-2. 在 GitHub 建 Release，把压缩包以 `dsh-restart-button-<version>.tgz` 的名字上传
+2. 在 GitHub 建 Release，把压缩包以 `dsh-one-click-restart-<version>.tgz` 的名字上传
    （源码 zip 和 `SHA256SUMS.txt` 属于可选项）。
 3. [Stable release asset](.github/workflows/stable-asset.yml) 工作流会把该压缩包复制成
-   `dsh-restart-button.tgz`，也就是插件市场条目使用的地址，因此
-   `releases/latest/download/dsh-restart-button.tgz` 永远指向最新版本。
+   `dsh-one-click-restart.tgz`，也就是插件市场条目使用的地址，因此
+   `releases/latest/download/dsh-one-click-restart.tgz` 永远指向最新版本。
 
 ## 常见问题
 

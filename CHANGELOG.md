@@ -6,10 +6,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
+### Changed
+
+- Renamed the package and repository to `dsh-one-click-restart`. The old name
+  read the same as a dozen other restart plugins in the catalogue; the new one
+  says what the button does and where it lives. Installations keep working but
+  must be re-added once, because the package identity changed.
+- The README and the catalogue description now lead with the case the plugin
+  exists for: installing, updating or removing a plugin needs a restart before
+  it takes effect.
+
+
 ### Added
 
 - `Stable release asset` workflow: every published release gets a copy of its
-  tarball under the version-free name `dsh-restart-button.tgz`, so the catalogue
+  tarball under the version-free name `dsh-one-click-restart.tgz`, so the catalogue
   entry's `releases/latest/download/` URL keeps resolving without a new submission.
 
 ## [1.0.2] - 2026-12-01

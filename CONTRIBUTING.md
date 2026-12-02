@@ -17,8 +17,8 @@ No dependency installation is needed for the core checks; the tests use only
 `node:` builtins.
 
 ```bash
-git clone <repository-url> dsh-restart-button
-cd dsh-restart-button
+git clone <repository-url> dsh-one-click-restart
+cd dsh-one-click-restart
 node --test
 node scripts/verify-package.mjs
 ```
@@ -27,7 +27,7 @@ To try the plugin inside a running Harness, install it into a test profile rathe
 than your daily one:
 
 ```bash
-dsh plugin --profile test add /absolute/path/to/dsh-restart-button
+dsh plugin --profile test add /absolute/path/to/dsh-one-click-restart
 dsh --profile test --dump-config   # confirm the plugin line is composed
 ```
 

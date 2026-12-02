@@ -1,17 +1,17 @@
 {
-  "name": "dsh-restart-button",
-  "version": "1.0.2",
+  "name": "dsh-one-click-restart",
+  "version": "1.1.0",
   "description": "One-click restart for DeepSeek Harness: a `Restart` button in the sidebar foot that quits and relaunches the application, then refreshes the page once the new instance answers.",
   "type": "module",
   "license": "MIT",
   "author": "Lightfrom",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Lightfrom/dsh-restart-button.git"
+    "url": "git+https://github.com/Lightfrom/dsh-one-click-restart.git"
   },
-  "homepage": "https://github.com/Lightfrom/dsh-restart-button#readme",
+  "homepage": "https://github.com/Lightfrom/dsh-one-click-restart#readme",
   "bugs": {
-    "url": "https://github.com/Lightfrom/dsh-restart-button/issues"
+    "url": "https://github.com/Lightfrom/dsh-one-click-restart/issues"
   },
   "keywords": [
     "dsh",

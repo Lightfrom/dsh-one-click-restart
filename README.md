@@ -1,6 +1,6 @@
 # Restart Button for DeepSeek Harness
 
-[![CI](https://github.com/Lightfrom/dsh-restart-button/actions/workflows/ci.yml/badge.svg)](https://github.com/Lightfrom/dsh-restart-button/actions/workflows/ci.yml)
+[![CI](https://github.com/Lightfrom/dsh-one-click-restart/actions/workflows/ci.yml/badge.svg)](https://github.com/Lightfrom/dsh-one-click-restart/actions/workflows/ci.yml)
 
 A `Restart` button in the sidebar foot, next to **Settings**. Installing,
 updating or removing a plugin normally needs a restart before it takes effect;
@@ -79,7 +79,7 @@ Three parts, split by what each one is allowed to do:
 ## Project Structure
 
 ```
-dsh-restart-button/
+dsh-one-click-restart/
 ├── .github/workflows/ci.yml   Syntax, packaging gate and tests on push
 ├── assets/
 │   ├── icon-180.png           Raster storefront icon (PNG)
@@ -125,24 +125,24 @@ repository. Every method below ends with a restart of Harness: bundle patches ar
 composed at launch.
 
 **From the packaged tarball** (recommended; `pnpm add` accepts a local file).
-Download it from the [v1.0.2 release](https://github.com/Lightfrom/dsh-restart-button/releases/tag/v1.0.2)
+Download it from the [v1.1.0 release](https://github.com/Lightfrom/dsh-one-click-restart/releases/tag/v1.1.0)
 (the release also carries `SHA256SUMS.txt` and a source zip):
 
 ```bash
-dsh plugin --profile desktop add ./dsh-restart-button-1.0.2.tgz
+dsh plugin --profile desktop add ./dsh-one-click-restart-1.1.0.tgz
 ```
 
 **From a clone of this repository:**
 
 ```bash
-git clone https://github.com/Lightfrom/dsh-restart-button.git
-dsh plugin --profile desktop add ./dsh-restart-button
+git clone https://github.com/Lightfrom/dsh-one-click-restart.git
+dsh plugin --profile desktop add ./dsh-one-click-restart
 ```
 
 **From npm, once it is published:**
 
 ```bash
-dsh plugin --profile desktop add dsh-restart-button
+dsh plugin --profile desktop add dsh-one-click-restart
 ```
 
 Replace `desktop` with the profile you actually run (`dsh --profile <name>`).
@@ -155,7 +155,7 @@ registered.
 To uninstall:
 
 ```bash
-dsh plugin --profile desktop remove dsh-restart-button
+dsh plugin --profile desktop remove dsh-one-click-restart
 ```
 
 ## Configuration
@@ -170,7 +170,7 @@ The row has one option:
 file can also set it:
 
 ```yaml
-- id: dsh-restart-button
+- id: dsh-one-click-restart
   config:
     enabled: false
 ```
@@ -232,7 +232,7 @@ Switch the row off from the profile's patch file, then relaunch:
 
 ```bash
 # ~/.dsh/profiles/desktop/cordis.patch.yml
-- id: dsh-restart-button
+- id: dsh-one-click-restart
   config:
     enabled: false
 ```
@@ -257,11 +257,11 @@ and what was not, is recorded in [docs/verification.md](docs/verification.md).
 ## Releasing
 
 1. Bump `version`, update CHANGELOG, run the checks in [Testing](#testing), then `npm pack`.
-2. Create a GitHub Release and upload the tarball as `dsh-restart-button-<version>.tgz`
+2. Create a GitHub Release and upload the tarball as `dsh-one-click-restart-<version>.tgz`
    (the source zip and `SHA256SUMS.txt` are optional extras).
 3. The [Stable release asset](.github/workflows/stable-asset.yml) workflow copies that
-   tarball to `dsh-restart-button.tgz`, which is the URL the plugin catalogue installs from,
-   so `releases/latest/download/dsh-restart-button.tgz` always serves the newest release.
+   tarball to `dsh-one-click-restart.tgz`, which is the URL the plugin catalogue installs from,
+   so `releases/latest/download/dsh-one-click-restart.tgz` always serves the newest release.
 
 ## Troubleshooting
 

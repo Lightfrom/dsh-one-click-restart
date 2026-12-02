@@ -22,7 +22,7 @@
  * is how a button works in a browser and fails in the desktop shell, whose
  * forwarding proxy strips Origin before the request reaches this process.
  *
- * @module dsh-restart-button
+ * @module dsh-one-click-restart
  */
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -33,7 +33,7 @@ import z from '@deepseek-ai/schemastery'
 import { createLogFile, createRestartGuard, drainWithTimeout } from './restart-utils.mjs'
 
 /** Loader identity for this plugin row. */
-export const name = 'dsh-restart-button'
+export const name = 'dsh-one-click-restart'
 
 /**
  * This plugin's switch.
