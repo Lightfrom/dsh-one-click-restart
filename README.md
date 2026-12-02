@@ -2,18 +2,21 @@
 
 [![CI](https://github.com/Lightfrom/dsh-restart-button/actions/workflows/ci.yml/badge.svg)](https://github.com/Lightfrom/dsh-restart-button/actions/workflows/ci.yml)
 
-A `Restart` button in the sidebar foot, next to **Settings**. One click quits
-DeepSeek Harness and starts it again; the page reloads by itself once the new
-instance answers.
+A `Restart` button in the sidebar foot, next to **Settings**. Installing,
+updating or removing a plugin normally needs a restart before it takes effect;
+one click quits DeepSeek Harness and starts it again, and the page reloads by
+itself once the new instance answers.
 
 [中文文档](README_CN.md)
 
 ## Overview
 
-DeepSeek Harness has no built-in way to restart itself from the interface: you
-close the window and open the application again. This plugin puts that whole
-sequence behind one button and keeps the browser page in the loop, so a restart
-feels like a page reload instead of a lost session.
+DeepSeek Harness has no built-in way to restart itself from the interface, and
+that is exactly what plugin work keeps asking for: a freshly installed, updated
+or removed bundle only takes effect once the host has restarted. Closing the
+window and opening the application again is the only built-in route. This plugin
+puts that whole sequence behind one button and keeps the browser page in the
+loop, so a restart feels like a page reload instead of a lost session.
 
 The plugin is a normal DSH bundle. It can be switched off from
 **Settings → Plugins** at any time, and turning it off removes the button, its

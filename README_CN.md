@@ -2,16 +2,16 @@
 
 [![CI](https://github.com/Lightfrom/dsh-restart-button/actions/workflows/ci.yml/badge.svg)](https://github.com/Lightfrom/dsh-restart-button/actions/workflows/ci.yml)
 
-侧栏底部、**设置** 旁边的「重启」按钮。点一下，DeepSeek Harness 退出并重新启动；
-新实例就绪后页面自动刷新。
+侧栏底部、**设置** 旁边的「重启」按钮。安装、更新或卸载插件后一般要重启才能生效；
+点一下，DeepSeek Harness 退出并重新启动，新实例就绪后页面自动刷新。
 
 [English documentation](README.md)
 
 ## 项目概述
 
-DeepSeek Harness 界面里没有重启自身的能力：要重启只能关掉窗口再打开应用。本插件把
-这一整套动作收进一个按钮，并让浏览器页面全程参与，因此重启的体验接近刷新页面，而不是
-丢失当前会话。
+DeepSeek Harness 界面里没有重启自身的能力，而装卸或更新插件恰恰总要重启才能生效：
+关掉窗口再打开应用是唯一的内置办法。本插件把这一整套动作收进一个按钮，并让浏览器页面
+全程参与，因此重启的体验接近刷新页面，而不是丢失当前会话。
 
 插件是一个普通的 DSH 插件包（bundle）。它随时可以在 **设置 → 插件** 里关掉；关掉后
 按钮、路由和样式一起卸载，不需要重启应用。
