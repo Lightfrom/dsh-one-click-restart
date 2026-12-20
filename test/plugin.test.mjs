@@ -4,9 +4,10 @@
  * These run without a Harness instance: they check the package the installer
  * will actually consume (manifest, bundle patch, locale catalogs, shipped
  * runtime files), the dictionary parity of the two sidebar labels, the
- * dependency completeness of the Host and helper modules, and that the restart
- * endpoint stays behind the composition's request fence. Live behaviour is
- * covered by the manual check in SECURITY.md.
+ * dependency completeness of the Host and helper modules, that the restart
+ * endpoint stays behind the framework's required-auth fence, and that the page
+ * stops polling when the Host refuses the restart. Live behaviour is covered by
+ * the manual check in docs/verification.md.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -130,20 +131,31 @@ test('Host and helper imports are builtins, local modules, or declared peer depe
   }
 })
 
-test('the restart endpoint stays behind the connection fence', () => {
+test('the restart endpoint stays behind the framework auth fence', () => {
   const host = read('index.js')
-  assert.match(host, /ctx\.connection\.requestRejection\(request\)/u)
+  assert.match(host, /export const inject = \['webServer'\]/u)
+  assert.doesNotMatch(host, /requestRejection/u, 'the removed connection.requestRejection API must not be called')
+  assert.doesNotMatch(host, /ctx\.connection/u, 'the plugin must not reach into the connection service directly')
+  assert.match(
+    host,
+    /webServer\.register\(\{\s*kind: 'prefix',\s*path: RESTART_PATH,\s*auth: 'required',/u,
+    'the route must declare the framework auth policy explicitly',
+  )
   assert.match(host, /request\.method !== 'POST'/u)
-  // The fence must answer before the body is touched, so an unauthenticated
-  // caller cannot hold the connection open by never finishing its request.
-  const fence = host.indexOf('restartRejection(ctx, request)')
-  const drain = host.indexOf('drainWithTimeout(request)')
-  assert.ok(fence > 0 && drain > 0)
-  assert.ok(fence < drain, 'the connection fence must run before the body is drained')
+  assert.match(host, /auth: 'required'/u, 'the restart route must never be anonymous')
   assert.match(host, /409/u, 'a second restart must be refused while one is in flight')
   // An incomplete install must not stop the application with no replacement.
   assert.match(host, /existsSync\(helper\)/u)
   assert.match(host, /helperPid === undefined/u)
+})
+
+test('the client stops polling when the Host refuses the restart', () => {
+  const source = read('client.js')
+  assert.match(
+    source,
+    /if \(!response\.ok\) \{\s*store\.set\('failed'\)\s*return\s*\}/u,
+    'a non-2xx response must surface as failed instead of starting the 180 second poll',
+  )
 })
 
 test('the restart guard allows one restart at a time', () => {

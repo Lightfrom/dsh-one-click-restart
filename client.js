@@ -180,21 +180,26 @@ window.__ModuleLoader__.load({
      * Ask the Host to restart, then wait for the replacement and reload.
      *
      * A fetch that never answers is the expected shape of success here: the
-     * process that would have replied is the one being replaced. So the
-     * request is fired, its failure is ignored, and the truth is read from the
-     * ping route afterwards.
+     * process that would have replied is the one being replaced. A response
+     * that does arrive with a non-2xx status is the other case: the Host
+     * refused or could not schedule the restart, so waiting for it to come
+     * back would only hide the cause for three minutes.
      */
     const restart = async () => {
       if (store.phase === 'restarting') return
       store.set('restarting')
       try {
-        await fetch(RESTART_URL, {
+        const response = await fetch(RESTART_URL, {
           method: 'POST',
           cache: 'no-store',
           credentials: 'same-origin',
           headers: { 'content-type': 'application/json' },
           body: '{}',
         })
+        if (!response.ok) {
+          store.set('failed')
+          return
+        }
       } catch {
         // Expected: the restart removes the process that owns this connection.
       }

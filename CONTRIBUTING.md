@@ -47,9 +47,11 @@ real restart against a Harness instance and check the helper log under
 
 ## Rules That Do Not Bend
 
-- The restart route stays registered on the Host's HTTP interface behind
-  `connection.requestRejection`. Do not add an unauthenticated variant, a query
-  parameter bypass, or a different prefix.
+- The restart route stays registered on the Host's HTTP interface with the
+  framework's `auth: 'required'` policy (never `anonymous`). Do not add an
+  unauthenticated variant, a query parameter bypass, or a different prefix, and
+  do not call the connection service from the handler: the composition's
+  `webserver/authorize` stage owns the Host/Origin and session checks.
 - The helper must be started detached (`stdio: 'ignore'`, `detached: true`,
   `unref()`). A helper that shares the Host's stdio dies with it and the restart
   silently fails.

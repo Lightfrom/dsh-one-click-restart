@@ -1,7 +1,49 @@
 # Verification Record
 
-What was actually executed for the 1.0.x releases, on what machine, and what was
-not executed. Commands are listed so they can be re-run.
+What was actually executed for the releases listed below, on what machine, and
+what was not executed. Commands are listed so they can be re-run.
+
+## 1.1.1
+
+1.1.1 adapts the Host half to DeepSeek Harness 0.3.0-rc.4. The 1.1.0 code called
+`ctx.connection.requestRejection`, which no longer exists: the restart POST
+threw before the helper was spawned, the page polled for its full 180 seconds
+and then reported failure. This release removes that call, relies on the
+route-level `auth: 'required'` policy that the framework evaluates on
+`webserver/authorize`, and makes the Client show failure as soon as the Host
+answers with a non-2xx status. It also declares `engines.dsh: "^0.3.0-rc.4"` and
+adds the two matching tests.
+
+Environment: 2026-12-20, Windows x64, Node.js v24.19.0, DeepSeek Harness
+0.3.0-rc.4, pnpm 11.28.5.
+
+Re-run for 1.1.1: `npm run lint`, `npm run verify`, `npm test` (13 pass, 0 fail,
+0.35 s), `npm pack` (`dsh-one-click-restart-1.1.1.tgz`, 16 files, 33.9 kB
+packed), then a clean install into a fresh profile made from the shipped `web`
+template in an isolated `DSH_HOME`:
+`dsh plugin --profile verify add ./dsh-one-click-restart-1.1.1.tgz` (pnpm adds
+`dsh-one-click-restart` to the profile's bundles). The instance booted on a
+fixed loopback port with no errors in stdout or stderr. Results:
+
+| Check | Result |
+| --- | --- |
+| `GET /__local-restart/ping` without a session | `401 unauthorized` |
+| `POST /__local-restart/restart` without a session | `401 unauthorized` — both routes are registered and refused by the framework before the plugin handler runs, not `404` and not a thrown handler |
+| `GET /?token=…` with the boot token | `200`, sets the session cookie |
+| Authenticated `GET /__local-restart/ping` | `200 {"ok":true,"port":56979}` |
+| Authenticated ping with `Origin: http://evil.example` | `403 forbidden` — the framework fence is still enforced |
+| Authenticated `POST /__local-restart/restart` | `202 {"ok":true,"port":51110,"helperPid":11772,"log":"…"}` |
+| Helper log for that request | helper up (pid 11772) replacing port 51110, old tree ended, old listener stopped |
+| Replacement after that `202` | **not counted as verification**: the isolated instance inherited `ELECTRON_RUN_AS_NODE=1` from the agent harness, so the plugin took its desktop branch and started the already-running desktop application with no arguments; that second instance exited at once under the single-instance lock |
+| Clicking the sidebar button in the running desktop application | **not executed for 1.1.1**; it would close the session that produced this record, and the 1.0.0 end-to-end click below was not repeated |
+
+So the boot, route registration, framework authentication, session pass, the
+`202`, the helper spawn and the old-listener teardown were exercised against
+0.3.0-rc.4. The restart mechanics (`restart-helper.mjs`, the invocation passed to
+it) are unchanged from 1.1.0. What remains unobserved for 1.1.1 is the desktop
+branch's full replacement and the page reload in a real browser; the Client's
+new `!response.ok` branch is covered by a source-level test, not by a browser
+run.
 
 ## 1.1.0
 

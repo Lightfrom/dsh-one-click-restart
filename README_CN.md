@@ -23,8 +23,9 @@ DeepSeek Harness 界面里没有重启自身的能力，而装卸或更新插件
 - **两种启动方式都正确。** 桌面端重新拉起的是应用本身（而不是第二个无窗口 Host）；
   命令行 `dsh web` 启动则重放原命令行。两种方式都会先等旧监听器释放端口，再启动新
   实例，避免 `EADDRINUSE`。
-- **端点有防护。** `POST /__local-restart/restart` 走组合层自带的 `connection`
-  围栏（Host/Origin 校验 + 浏览器会话），本机其他进程无法重启你的 Harness。
+- **端点有防护。** `/__local-restart` 下的两条路由都声明了框架的 `auth: 'required'`
+  策略，由组合层自带的 `connection` 服务在插件 handler 之前完成 Host/Origin 校验
+  与浏览器会话校验；本机其他进程无法探测或重启你的 Harness。
 - **即时开关。** 配置项只有 `enabled`，切换后挂载或卸载插件行，无需重启。
 - **双语。** 按钮、插件卡片和文案字典均提供简体中文与英文。
 
@@ -105,11 +106,11 @@ dsh-one-click-restart/
 Harness：bundle patch 在启动时组合。
 
 **从打包好的 tarball 安装**（推荐；`pnpm add` 支持本地文件）。
-从 [v1.1.0 Release](https://github.com/Lightfrom/dsh-one-click-restart/releases/tag/v1.1.0)
+从 [v1.1.1 Release](https://github.com/Lightfrom/dsh-one-click-restart/releases/tag/v1.1.1)
 下载，同一个 Release 里还有 `SHA256SUMS.txt` 和源码 zip：
 
 ```bash
-dsh plugin --profile desktop add ./dsh-one-click-restart-1.1.0.tgz
+dsh plugin --profile desktop add ./dsh-one-click-restart-1.1.1.tgz
 ```
 
 **从本仓库克隆后安装：**
@@ -173,27 +174,25 @@ dsh plugin --profile desktop remove dsh-one-click-restart
 
 | 方法 | 路径 | 响应 |
 | --- | --- | --- |
-| `GET` | `/__local-restart/ping` | 实例存活时返回 `200 {"ok":true,"port":51885}` |
+| `GET` | `/__local-restart/ping` | 实例存活且调用方已授权时返回 `200 {"ok":true,"port":51885}` |
 | `POST` | `/__local-restart/restart` | 已安排重启时返回 `202`，内容为 `{ok, port, helperPid, log}` |
-| `POST` | `/__local-restart/restart` | 调用方没有会话凭证时 `401`；方法不是 POST 时 `405` |
+| `POST` | `/__local-restart/restart` | 调用方没有会话凭证时 `401`；已有重启进行中时 `409`；方法不是 POST 时 `405` |
 | 任意 | 该前缀下的其他路径 | `404` |
 
-`POST` 由 `connection.requestRejection` 校验——与 Harness 其他所有路由相同的
-Host/Origin 与会话围栏。响应先于进程退出发出，因此页面把"请求没有返回"视为成功，转而
-轮询 `/ping`。
+两条路由都声明了 `auth: 'required'`，由组合层的 `connection` 服务在
+`webserver/authorize` 阶段完成 Host/Origin 与浏览器会话校验，校验通过后才会进入本插件
+的 handler，因此插件不再自己调用 connection 服务。响应先于进程退出发出，所以页面把
+"请求没有返回"视为成功，转而轮询 `/ping`；如果请求收到了非 2xx 响应，说明 Host 拒绝
+或没能安排重启，按钮会立即显示「重启失败」，不再白等轮询窗口。
 
 ## 使用示例
 
-不点按钮，先确认 Host 半是否存活：
+两条路由都需要本应用的会话凭证。直接用 `curl` 不带凭证会被拒绝（这是预期行为，不是缺陷）：
 
 ```bash
-curl http://127.0.0.1:51885/__local-restart/ping
-# {"ok":true,"port":51885}
-```
+curl -i http://127.0.0.1:51885/__local-restart/ping
+# HTTP/1.1 401 Unauthorized
 
-没有浏览器会话时，重启请求会被拒绝（这是预期行为，不是缺陷）：
-
-```bash
 curl -i -X POST http://127.0.0.1:51885/__local-restart/restart
 # HTTP/1.1 401 Unauthorized
 ```
@@ -212,7 +211,7 @@ curl -i -X POST http://127.0.0.1:51885/__local-restart/restart
 测试只依赖 `node:` 内置模块，无需安装依赖：
 
 ```bash
-node --test                       # 12 项结构/契约测试
+node --test                       # 13 项结构/契约测试
 node scripts/verify-package.mjs   # 打包门禁（prepack 也会执行）
 node --check index.js client.js restart-helper.mjs restart-utils.mjs
 ```
@@ -261,7 +260,7 @@ patch 指向了别的包、locale 目录不完整、发布文件中出现凭证�
 ## 贡献指南
 
 欢迎提交 Issue 和 Pull Request。动手前请先读 [CONTRIBUTING.md](CONTRIBUTING.md)：里面
-列了改动必须通过的检查，以及本插件永不放宽的规则（重启端点必须留在 connection 围栏之后）。
+列了改动必须通过的检查，以及本插件永不放宽的规则（重启端点必须留在框架的 required 鉴权围栏之后）。
 
 ## 安全说明
 

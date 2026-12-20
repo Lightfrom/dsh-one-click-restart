@@ -17,10 +17,12 @@
  * port. Closing the whole tree takes both processes down in one step.
  *
  * The endpoint is guarded the way every other route in this application is:
- * the composition's `connection` service answers first, so the Host/Origin
- * fence and the browser session each keep their one home. Doing that by hand
- * is how a button works in a browser and fails in the desktop shell, whose
- * forwarding proxy strips Origin before the request reaches this process.
+ * the route declares `auth: 'required'`, so the composition's authorization
+ * stage (the `connection` service on `webserver/authorize`) answers first and
+ * the Host/Origin fence and the browser session each keep their one home.
+ * Doing that by hand is how a button works in a browser and fails in the
+ * desktop shell, whose forwarding proxy rewrites the request before it reaches
+ * this process.
  *
  * @module dsh-one-click-restart
  */
@@ -55,10 +57,10 @@ export const Config = z.object({
  * its asynchronous listen resolves, so a plugin that activates earlier sees
  * no carrier to register on. Declaring the dependency defers activation until
  * the route carrier exists, which is how every shipped route owner does it.
- * The connection service carries the route fence and the browser session for
- * that carrier, so it joins the same declaration.
+ * The carrier's authorization stage owns the route fence and the browser
+ * session now, so the plugin needs no separate `connection` dependency.
  */
-export const inject = ['webServer', 'connection']
+export const inject = ['webServer']
 
 /**
  * Whether this process is the desktop Host: the Electron shell starts it as a
@@ -78,27 +80,9 @@ const API = {
 }
 
 /**
- * Why this request may not restart the Harness, or undefined when it may.
- *
- * The composition's `connection` service owns both halves of that answer: its
- * Host/Origin fence refuses DNS rebinding and cross-site callers, and its
- * browser session refuses every caller that does not carry this launch's
- * credential. A fence written here cannot match it: the desktop shell
- * forwards the page's requests through its own proxy, which strips Origin and
- * installs that credential on the way in, so the request that arrives is not
- * the request the page sent.
- * @param ctx - Host context carrying the connection service.
- * @param request - the incoming restart request.
- * @returns the rejection status the route answers with, or undefined.
- */
-function restartRejection(ctx, request) {
-  return ctx.connection.requestRejection(request)
-}
-
-/**
  * Send a small JSON response and end it.
  *
- * `close` is for rejected callers: their request body is never read, so the
+ * `close` is for refused callers: their request body is never read, so the
  * connection is closed once the answer is on the wire instead of waiting for a
  * body that may never arrive.
  */
@@ -242,6 +226,7 @@ export function apply(ctx, config) {
   ctx.effect(() => webServer.register({
     kind: 'prefix',
     path: RESTART_PATH,
+    auth: 'required',
     handler: async (request, response) => {
       const path = new URL(request.url ?? '/', 'http://127.0.0.1').pathname
       if (path === API.ping) {
@@ -254,17 +239,6 @@ export function apply(ctx, config) {
       }
       if (request.method !== 'POST') {
         sendJson(response, 405, { error: 'restart requires POST' }, true)
-        return
-      }
-      // Authorize before reading the body: an unauthenticated caller must not
-      // be able to hold a connection open by never finishing its request.
-      const rejection = restartRejection(ctx, request)
-      if (rejection !== undefined) {
-        sendJson(response, rejection, {
-          error: rejection === 401
-            ? 'restart requires the session that owns this application'
-            : 'restart is limited to this application on loopback',
-        }, true)
         return
       }
       if (!restartGuard.begin()) {
