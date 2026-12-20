@@ -6,15 +6,18 @@
  * It stops the old application by pid and never by tree, because it is itself
  * a descendant of that tree:
  *
- *   1. close the desktop application, letting the shell run its own quit path,
+ *   1. end the desktop application: forced by pid on Windows, where the DSH
+ *      shell hides its window on a close request instead of quitting, and
+ *      graceful first on POSIX,
  *   2. wait until the old listener no longer owns the port,
  *   3. wait until the old application is gone, ending it if it lingers,
  *   4. start the invocation the Host handed over,
  *   5. confirm the replacement is alive and write the outcome to the log.
  *
- * Step 1 is what keeps the desktop application restorable: a replacement that
- * is the Host invocation instead of the application holds the port with no
- * window, and every later launch then dies on EADDRINUSE.
+ * Ending the desktop application (not only its Host) is what keeps it
+ * restorable: a replacement that is the Host invocation instead of the
+ * application holds the port with no window, and every later launch then dies
+ * on EADDRINUSE.
  *
  * Every step appends a line to the log file, because the process that would
  * otherwise report a failure is the one being replaced: an invisible restart
@@ -125,9 +128,10 @@ const taskkill = process.platform === 'win32'
  * matter, the application shell and the Host that owns the port, are named and
  * ended by pid instead.
  *
- * Windows asks nicely first (`taskkill`, no `/F`) so a window-owning process
- * sees the same request as a click on its own close button and can run its own
- * shutdown; POSIX only has signals.
+ * When `force` is false, Windows asks nicely first (`taskkill`, no `/F`). That
+ * reaches a console process's shutdown, but not the DSH desktop shell: its
+ * own close handler hides the window to the tray. The application is therefore
+ * ended with `force` on Windows by the caller, while POSIX uses signals.
  * @param pid - the process to end.
  * @param force - whether to escalate to an unconditional kill.
  */
@@ -160,17 +164,33 @@ const main = async () => {
   note(`helper up (pid ${process.pid}) replacing process tree ${parentPid} on port ${String(port)}`)
   note(`application: ${file} ${JSON.stringify(args)} (cwd ${cwd}, shell ${String(viaShell)}, node mode ${String(nodeMode)})`)
 
-  // 0. Take the desktop application down: the close request goes to the shell,
-  //    which runs its own quit path and stops this Host on the way out. Only
-  //    that path failing is the Host ended by pid.
+  // 0. Take the desktop application down.
+  //
+  //    On Windows do not start with a graceful `taskkill`: the DSH shell
+  //    handles the resulting WM_CLOSE by hiding its window to the tray (its
+  //    BrowserWindow close handler calls preventDefault unless the shell is
+  //    already quitting). The process and its port stay alive, the window
+  //    vanishes for the whole grace period, and the old instance is force-ended
+  //    anyway once that expires. That made the restart look finished while the
+  //    old app was still there. Go straight to the forced end by pid; the Host
+  //    is normally stopped with the shell, and step 1 below is the fallback if
+  //    it survives.
+  //
+  //    On POSIX the signal does reach Electron's own shutdown path, so keep the
+  //    graceful-first attempt there.
   if (!nodeMode) {
-    note(`asking the application ${String(parentPid)} to close`)
-    endProcess(parentPid, false)
-    const closed = await waitFor(async () => !pidAlive(parentPid) && await portFree(), 12_000)
-    if (!closed) {
-      note(`application ${String(parentPid)} did not close on request; ending it and host ${String(hostPid)}`)
+    if (process.platform === 'win32') {
+      note(`ending the desktop application ${String(parentPid)} directly; the shell hides on WM_CLOSE instead of quitting`)
       endProcess(parentPid, true)
-      endProcess(hostPid, true)
+    } else {
+      note(`asking the application ${String(parentPid)} to close`)
+      endProcess(parentPid, false)
+      const closed = await waitFor(async () => !pidAlive(parentPid) && await portFree(), 12_000)
+      if (!closed) {
+        note(`application ${String(parentPid)} did not close on request; ending it and host ${String(hostPid)}`)
+        endProcess(parentPid, true)
+        endProcess(hostPid, true)
+      }
     }
   }
 
@@ -187,9 +207,8 @@ const main = async () => {
     note('the old listener stopped answering')
   }
 
-  // 2. Wait for the application to finish quitting. If it is still there, it
-  //    never took the close request, so end it rather than leave it running
-  //    with a dead backend.
+  // 2. Wait for the application to finish quitting. If it is still there, end
+  //    it rather than leave it running with a dead backend.
   let gone = await waitFor(() => Promise.resolve(!pidAlive(parentPid)), 90_000)
   if (!gone) {
     note(`application ${String(parentPid)} is still alive; ending it`)

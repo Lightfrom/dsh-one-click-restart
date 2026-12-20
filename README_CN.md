@@ -106,11 +106,11 @@ dsh-one-click-restart/
 Harness：bundle patch 在启动时组合。
 
 **从打包好的 tarball 安装**（推荐；`pnpm add` 支持本地文件）。
-从 [v1.1.1 Release](https://github.com/Lightfrom/dsh-one-click-restart/releases/tag/v1.1.1)
+从 [v1.1.2 Release](https://github.com/Lightfrom/dsh-one-click-restart/releases/tag/v1.1.2)
 下载，同一个 Release 里还有 `SHA256SUMS.txt` 和源码 zip：
 
 ```bash
-dsh plugin --profile desktop add ./dsh-one-click-restart-1.1.1.tgz
+dsh plugin --profile desktop add ./dsh-one-click-restart-1.1.2.tgz
 ```
 
 **从本仓库克隆后安装：**
@@ -211,7 +211,7 @@ curl -i -X POST http://127.0.0.1:51885/__local-restart/restart
 测试只依赖 `node:` 内置模块，无需安装依赖：
 
 ```bash
-node --test                       # 13 项结构/契约测试
+node --test                       # 14 项结构/契约测试
 node scripts/verify-package.mjs   # 打包门禁（prepack 也会执行）
 node --check index.js client.js restart-helper.mjs restart-utils.mjs
 ```

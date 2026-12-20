@@ -127,11 +127,11 @@ repository. Every method below ends with a restart of Harness: bundle patches ar
 composed at launch.
 
 **From the packaged tarball** (recommended; `pnpm add` accepts a local file).
-Download it from the [v1.1.1 release](https://github.com/Lightfrom/dsh-one-click-restart/releases/tag/v1.1.1)
+Download it from the [v1.1.2 release](https://github.com/Lightfrom/dsh-one-click-restart/releases/tag/v1.1.2)
 (the release also carries `SHA256SUMS.txt` and a source zip):
 
 ```bash
-dsh plugin --profile desktop add ./dsh-one-click-restart-1.1.1.tgz
+dsh plugin --profile desktop add ./dsh-one-click-restart-1.1.2.tgz
 ```
 
 **From a clone of this repository:**
@@ -245,7 +245,7 @@ Switch the row off from the profile's patch file, then relaunch:
 The suite uses only `node:` builtins, so no install step is needed:
 
 ```bash
-node --test                 # 13 structure/contract/helper-behaviour tests
+node --test                 # 14 structure/contract/helper-behaviour tests
 node scripts/verify-package.mjs   # packaging gate (also runs in prepack)
 node --check index.js client.js restart-helper.mjs restart-utils.mjs
 ```

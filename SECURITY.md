@@ -53,9 +53,11 @@ logged-in user. It does not ask for elevation.
   installation. A local process that has stolen the session credential could
   also call it, but that credential already grants the whole Harness API, so the
   route grants no additional capability.
-- The helper ends the application by pid after a graceful close request times out.
-  Pid reuse between the close request and the kill is a theoretical race; the
-  window is seconds and the app is already quitting.
+- The helper ends the desktop application by pid: directly with `taskkill /F`
+  on Windows, where the DSH shell turns a close request into hide-to-tray, and
+  after a graceful close request times out on POSIX. Pid reuse between reading
+  the pid from the Host and the kill is a theoretical race; the window is
+  seconds and the app is already quitting.
 - On Windows a `.cmd`/`.bat` launcher is replayed through `shell: true`. The
   arguments are the Host's own argv, not remote input.
 - Restarting is disruptive by design: unsaved work in the page is lost, exactly

@@ -3,6 +3,39 @@
 What was actually executed for the releases listed below, on what machine, and
 what was not executed. Commands are listed so they can be re-run.
 
+## 1.1.2
+
+1.1.2 removes the twelve-second "hide to tray, then really restart" pause on
+Windows desktop. The 1.1.1 helper asked the application to close with
+`taskkill /PID <app>` (no `/F`) and waited 12 s for it to exit. The DSH desktop
+shell's window close handler prevents the default action and hides the window to
+the tray instead of quitting (`app.asar/lib/main.js`), so the old process and
+its port stayed alive while the window disappeared; the helper then force-ended
+the application at 12 s and only then started the replacement. That is why the
+restart looked finished while the tray still restored the old instance. On
+win32 the helper now ends the desktop application immediately with
+`taskkill /F /PID <app>`; POSIX keeps its graceful-first path.
+
+The desktop run on 1.1.1 recorded the fault in
+`%TEMP%\dsh-restart-2026-12-20T12-06-12.log`: `taskkill (pid 11992)` exited 0 at
+12:06:13.344 without the process exiting, `application 11992 did not close on
+request` at 12:06:25.454, and `replacement started` only at 12:06:26.875. The
+window's close handler was read in the installed shell's `lib/main.js`; it calls
+`event.preventDefault()` and `window.hide()` while the shell is not quitting.
+
+Environment: 2026-12-20, Windows x64, Node.js v24.19.0, DeepSeek Harness
+0.3.0-rc.4, pnpm 11.28.5.
+
+Re-run for 1.1.2: `npm run lint`, `npm run verify`, `npm test` (14 pass, 0 fail,
+0.31 s), `npm pack` (`dsh-one-click-restart-1.1.2.tgz`, 16 files, 35.4 kB
+packed). The new Windows branch is covered by a source-level regression test
+that requires the immediate forced end and keeps the POSIX graceful path.
+
+Clicking the sidebar button in the running desktop application was **not
+executed by the agent for 1.1.2**: it would terminate the session producing
+this record. Installing `dsh-one-click-restart-1.1.2.tgz` into the desktop
+profile and clicking the button once is the remaining manual check.
+
 ## 1.1.1
 
 1.1.1 adapts the Host half to DeepSeek Harness 0.3.0-rc.4. The 1.1.0 code called

@@ -149,6 +149,21 @@ test('the restart endpoint stays behind the framework auth fence', () => {
   assert.match(host, /helperPid === undefined/u)
 })
 
+test('Windows ends the desktop application directly instead of waiting on the tray-hiding close', () => {
+  const helper = read('restart-helper.mjs')
+  assert.match(
+    helper,
+    /if \(process\.platform === 'win32'\) \{\s*note\(`ending the desktop application[^`]*`\)\s*endProcess\(parentPid, true\)\s*\} else \{/u,
+    'on Windows the helper must force-end the desktop app without the WM_CLOSE grace wait',
+  )
+  assert.match(helper, /endProcess\(parentPid, false\)/u, 'POSIX keeps the graceful close attempt')
+  assert.doesNotMatch(
+    helper,
+    /if \(!nodeMode\) \{\s*note\(`asking the application/u,
+    'the desktop branch must not start by asking the shell to close',
+  )
+})
+
 test('the client stops polling when the Host refuses the restart', () => {
   const source = read('client.js')
   assert.match(
