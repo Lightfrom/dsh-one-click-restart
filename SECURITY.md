@@ -23,14 +23,14 @@ is the only channel.
 The plugin runs with the privileges of the Harness process, which is the
 logged-in user. It does not ask for elevation.
 
-- **Routes.** `GET /__local-restart/ping` replies with the listening port. It
-  requires no session and reveals nothing but the port, so it is usable as a
-  liveness probe by the page. `POST /__local-restart/restart` is checked by the
-  composition's `connection.requestRejection` (Host/Origin fence plus the browser
-  session) *before* the request body is read: a request without this launch's
-  credential gets `401` immediately on a connection that is closed, so it cannot
-  hold a socket open. A second restart while one is already running gets `409`,
-  and only an authorized request has its body drained, with a 2 second cap.
+- **Routes.** Both `GET /__local-restart/ping` and `POST /__local-restart/restart`
+  declare the framework's `auth: 'required'` route policy. The composition's
+  authorization stage (the `connection` service on `webserver/authorize`) checks
+  the Host/Origin fence and the browser session before the plugin's handler
+  runs, so a request without this launch's credential is refused before any
+  body is read. An authorized `ping` reveals only the listening port. A second
+  restart while one is already running gets `409`, and only an authorized
+  request has its body drained, with a 2 second cap.
 - **Process control.** `restart-helper.mjs` closes the application it was
   started from and starts the executable the Host handed it. Both values come
   from the Host's own `process.execPath` / `process.ppid`, never from the HTTP
@@ -53,9 +53,11 @@ logged-in user. It does not ask for elevation.
   installation. A local process that has stolen the session credential could
   also call it, but that credential already grants the whole Harness API, so the
   route grants no additional capability.
-- The helper ends the application by pid after a graceful close request times out.
-  Pid reuse between the close request and the kill is a theoretical race; the
-  window is seconds and the app is already quitting.
+- The helper ends the desktop application by pid: directly with `taskkill /F`
+  on Windows, where the DSH shell turns a close request into hide-to-tray, and
+  after a graceful close request times out on POSIX. Pid reuse between reading
+  the pid from the Host and the kill is a theoretical race; the window is
+  seconds and the app is already quitting.
 - On Windows a `.cmd`/`.bat` launcher is replayed through `shell: true`. The
   arguments are the Host's own argv, not remote input.
 - Restarting is disruptive by design: unsaved work in the page is lost, exactly

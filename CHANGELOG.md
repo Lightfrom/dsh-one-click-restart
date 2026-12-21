@@ -6,6 +6,41 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-20
+
+### Fixed
+
+- The restart button no longer makes the window vanish into the tray, look
+  finished, and then restart only after a twelve-second pause. The DSH desktop
+  shell handles the helper's graceful `taskkill` (WM_CLOSE) by hiding its
+  window to the tray instead of quitting, while the process and its port stay
+  alive. On Windows the helper now force-ends the desktop application by pid
+  immediately; the old instance is gone before the replacement starts. POSIX
+  keeps its graceful-first path.
+
+## [1.1.1] - 2026-12-20
+
+### Fixed
+
+- Adapted the Host half to DeepSeek Harness `0.3.0-rc.4`. It no longer calls the
+  removed `connection.requestRejection` API, which threw before the restart
+  helper could be spawned, so the button stayed on "Restarting" for the whole
+  180 second polling window and never restarted anything.
+- The `/__local-restart` route now declares the framework's `auth: 'required'`
+  route policy; the `connection` service dependency is gone. The composition's
+  `webserver/authorize` stage still enforces the Host/Origin fence and the
+  browser session before the handler runs.
+- The button now shows "Restart failed" immediately when the restart request
+  answers with a non-2xx status, instead of polling as if the restart had
+  started. A dropped connection is still treated as a restart in progress.
+
+### Changed
+
+- Added `engines.dsh: "^0.3.0-rc.4"` so incompatible Harness versions refuse
+  the plugin at install or activation time.
+- Tests, README, README_CN, SECURITY and CONTRIBUTING describe the route-level
+  auth model; both `/ping` and `/restart` require the application session.
+
 ## [1.1.0] - 2026-12-02
 
 ### Changed

@@ -31,9 +31,10 @@ route and its styles without a restart.
   application (not as a second headless Host), and a plain `dsh web` launch
   replays its own command line. Either way the old listener is gone before the
   replacement binds, so the restart does not end in `EADDRINUSE`.
-- **Guarded endpoint.** `POST /__local-restart/restart` goes through the
-  composition's own `connection` fence (Host/Origin plus the browser session),
-  so another local process cannot restart your Harness.
+- **Guarded endpoint.** Both `/__local-restart` routes declare the framework's
+  `auth: 'required'` policy, so the composition's own `connection` service
+  enforces the Host/Origin fence and the browser session before the plugin's
+  handler runs. Another local process cannot probe or restart your Harness.
 - **Live switch.** `enabled` is the only setting; toggling it disposes or mounts
   the plugin row without restarting.
 - **Bilingual.** The button, the plugin card and the dictionaries ship in
@@ -126,11 +127,11 @@ repository. Every method below ends with a restart of Harness: bundle patches ar
 composed at launch.
 
 **From the packaged tarball** (recommended; `pnpm add` accepts a local file).
-Download it from the [v1.1.0 release](https://github.com/Lightfrom/dsh-one-click-restart/releases/tag/v1.1.0)
+Download it from the [v1.1.2 release](https://github.com/Lightfrom/dsh-one-click-restart/releases/tag/v1.1.2)
 (the release also carries `SHA256SUMS.txt` and a source zip):
 
 ```bash
-dsh plugin --profile desktop add ./dsh-one-click-restart-1.1.0.tgz
+dsh plugin --profile desktop add ./dsh-one-click-restart-1.1.2.tgz
 ```
 
 **From a clone of this repository:**
@@ -203,28 +204,29 @@ not a public API.
 
 | Method | Path | Response |
 | --- | --- | --- |
-| `GET` | `/__local-restart/ping` | `200 {"ok":true,"port":51885}` while the instance is alive |
+| `GET` | `/__local-restart/ping` | `200 {"ok":true,"port":51885}` while the instance is alive and the caller is authorized |
 | `POST` | `/__local-restart/restart` | `202` with `{ok, port, helperPid, log}` when the restart was scheduled |
-| `POST` | `/__local-restart/restart` | `401` when the caller has no session credential; `405` for a non-POST method |
+| `POST` | `/__local-restart/restart` | `401` when the caller has no session credential; `409` while a restart is already in flight; `405` for a non-POST method |
 | any | other paths under the prefix | `404` |
 
-`POST` is checked by `connection.requestRejection`, the same Host/Origin and
-session fence every other route in Harness uses. The reply is sent before the
-process exits, which is why the page treats a hung fetch as success and then
-polls `/ping`.
+Both routes are registered with `auth: 'required'`. The composition's
+`connection` service answers on the `webserver/authorize` stage (Host/Origin
+fence plus the browser session) before this plugin's handler is entered, so the
+plugin no longer calls the connection service itself. The reply is sent before
+the process exits, which is why the page treats a hung fetch as success and then
+polls `/ping`. A response that arrives with a non-2xx status means the Host
+refused or could not schedule the restart; the button shows **Restart failed**
+immediately instead of waiting out the polling window.
 
 ## Examples
 
-Check that the Host half is alive without clicking anything:
+Both routes require the application's session. A bare `curl` carries no
+credential and is refused (expected, not a bug):
 
 ```bash
-curl http://127.0.0.1:51885/__local-restart/ping
-# {"ok":true,"port":51885}
-```
+curl -i http://127.0.0.1:51885/__local-restart/ping
+# HTTP/1.1 401 Unauthorized
 
-A restart without a browser session is refused (expected, not a bug):
-
-```bash
 curl -i -X POST http://127.0.0.1:51885/__local-restart/restart
 # HTTP/1.1 401 Unauthorized
 ```
@@ -243,7 +245,7 @@ Switch the row off from the profile's patch file, then relaunch:
 The suite uses only `node:` builtins, so no install step is needed:
 
 ```bash
-node --test                 # 12 structure/contract/helper-behaviour tests
+node --test                 # 14 structure/contract/helper-behaviour tests
 node scripts/verify-package.mjs   # packaging gate (also runs in prepack)
 node --check index.js client.js restart-helper.mjs restart-utils.mjs
 ```
@@ -299,7 +301,7 @@ These are planned, not implemented. Nothing above is available in 1.0.x.
 
 Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md)
 first: it lists the checks a change must pass and the one rule this plugin never
-breaks (the endpoint stays behind the connection fence).
+breaks (the endpoint stays behind the framework's required-auth fence).
 
 ## Security
 
