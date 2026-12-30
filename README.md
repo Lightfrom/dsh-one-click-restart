@@ -127,11 +127,11 @@ repository. Every method below ends with a restart of Harness: bundle patches ar
 composed at launch.
 
 **From the packaged tarball** (recommended; `pnpm add` accepts a local file).
-Download it from the [v1.1.2 release](https://github.com/Lightfrom/dsh-one-click-restart/releases/tag/v1.1.2)
+Download it from the [v1.1.3 release](https://github.com/Lightfrom/dsh-one-click-restart/releases/tag/v1.1.3)
 (the release also carries `SHA256SUMS.txt` and a source zip):
 
 ```bash
-dsh plugin --profile desktop add ./dsh-one-click-restart-1.1.2.tgz
+dsh plugin --profile desktop add ./dsh-one-click-restart-1.1.3.tgz
 ```
 
 **From a clone of this repository:**

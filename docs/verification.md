@@ -3,6 +3,33 @@
 What was actually executed for the releases listed below, on what machine, and
 what was not executed. Commands are listed so they can be re-run.
 
+## 1.1.3
+
+1.1.3 adapts the plugin to DeepSeek Harness 0.4.0-rc.2. 1.1.2 declared
+`engines.dsh: "^0.3.0-rc.4"`, which does not accept 0.4.0-rc.2, so the Harness
+refused the plugin at install or activation time. The package is now 1.1.3 with
+`engines.dsh: "^0.3.0-rc.4 || ^0.4.0-rc.2"`. No runtime file changed: against
+the running 0.4.0-rc.2 Host the `webServer.registerHttpRoute` contract still
+takes `{ method, path, auth: 'required', handler }`, the bundled
+`@deepseek-ai/schemastery` is 3.21.0 (peer range `^3.18.4`), and the client
+still exposes the `sidebar.footer.action` slot with its `wide` owner prop.
+
+Environment: 2026-12-30, Windows x64, Node.js v24.19.0, DeepSeek Harness
+0.4.0-rc.2, pnpm 11.28.5.
+
+Re-run for 1.1.3: `npm run lint`, `npm run verify`, `npm test` (14 pass, 0 fail,
+0.29 s), `npm pack` (`dsh-one-click-restart-1.1.3.tgz`, 16 files, 36.5 kB
+packed). The tarball was then installed into the desktop profile through the
+plugin manager's `install_bundle`: pnpm replaced 1.1.2 with 1.1.3
+(`application: applied`, `version: "1.1.3"`, no warnings), the installed
+manifest declares the `engines.dsh` range above, the bundle is enabled with no
+error, and unauthenticated `GET http://127.0.0.1:63509/__local-restart/ping`
+answered `401` (the route is registered and guarded by the framework).
+
+Clicking the sidebar button in the running desktop application was **not
+executed by the agent for 1.1.3**: it would terminate the session producing this
+record. A real click after the restart is the remaining manual check.
+
 ## 1.1.2
 
 1.1.2 removes the twelve-second "hide to tray, then really restart" pause on

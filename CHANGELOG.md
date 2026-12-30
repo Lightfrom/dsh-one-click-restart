@@ -6,6 +6,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-30
+
+### Changed
+
+- Widened `engines.dsh` from `^0.3.0-rc.4` to
+  `^0.3.0-rc.4 || ^0.4.0-rc.2`, so the plugin installs and activates on
+  DeepSeek Harness `0.4.0-rc.2` while older `0.3.x` installations stay
+  supported.
+- Runtime code is unchanged. The Host's route registration with
+  `auth: 'required'`, the bundled `@deepseek-ai/schemastery` peer, and the
+  sidebar footer action slot were re-checked against `0.4.0-rc.2`.
+
 ## [1.1.2] - 2026-12-20
 
 ### Fixed
